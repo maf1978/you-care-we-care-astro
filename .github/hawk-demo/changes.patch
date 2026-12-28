@@ -1,0 +1,534 @@
+diff --git a/demo.mjs b/demo.mjs
+new file mode 100644
+index 0000000..1c74495
+--- /dev/null
++++ b/demo.mjs
+@@ -0,0 +1,20 @@
++import fs from 'node:fs'
++for(const path of fs.readdirSync('dist',{recursive:true}).filter(p=>p.endsWith('.html'))){
++ const file='dist/'+path
++ const html=fs.readFileSync(file,'utf8')
++ const i=html.indexOf('<body')
++ if(i<0)throw Error(path)
++ fs.writeFileSync(file,html.slice(0,i)+html.slice(i)
++ .replaceAll('+18133936106','+13055751475')
++ .replaceAll('813-393-6106','305-575-1475')
++ .replace(/mailto:YOUcareWEcareCJ@gmail\.com/gi,'/contact/#quote-form')
++ .replace(/YOUcareWEcareCJ@gmail\.com/gi,'Hawk Guru Agency')
++ .replaceAll('Fully Insured &amp; Bonded — Policy #MOCK-INS-0001','Verify coverage with the provider')
++ .replaceAll('FL License #MOCK-TREE-0001','Confirm credentials before hiring')
++ .replaceAll('Mock credentials for website preview only','Website demo by Hawk Guru Agency')
++ .replaceAll('24/7 Emergency: 305-575-1475','Hawk Guru · 305-575-1475')
++ .replace(/(<a [^>]*href="tel:[^"]*"[^>]*>)([\s\S]*?)<\/a>/g,(_,a,b)=>a+b.replace('Call Now','Call Hawk Guru').replace('Get a Free Estimate','Call Hawk Guru')+'</a>')
++ .replaceAll('24/7 Emergency Response','Demo only · No dispatch'))
++}
++const file='dist/_headers'
++fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('/*','/*\n  X-Robots-Tag: noindex, nofollow'))
+diff --git a/package.json b/package.json
+index 3842087..dd0da96 100644
+--- a/package.json
++++ b/package.json
+@@ -6,6 +6,7 @@
+     "node": ">=22.12.0"
+   },
+   "scripts": {
++    "build:demo": "astro build && node demo.mjs",
+     "dev": "astro dev",
+     "build": "astro build",
+     "preview": "astro preview",
+diff --git a/src/components/Planner.astro b/src/components/Planner.astro
+new file mode 100644
+index 0000000..5fd8637
+--- /dev/null
++++ b/src/components/Planner.astro
+@@ -0,0 +1,39 @@
++---
++import {site,services} from '../data/site'
++const es=Astro.url.pathname.startsWith('/es/')
++const t=(a:string,b:string)=>es?b:a
++const names=['Tala de árboles','Poda','Daños por tormenta','Trituración de tocones','Ramas secas','Poda de setos']
++---
++<section class="canopy">
++<img src={site.heroImage} alt={t('Tree crew in Florida','Equipo de arboricultura en Florida')} fetchpriority="high"/>
++<div class="field">
++<b>● &nbsp; PLANT CITY &nbsp; / &nbsp; TAMPA BAY, FL</b>
++<h1>{t('EXPERT TREE SERVICE','SERVICIO DE ÁRBOLES')} <br/> <span>{t('WHEN YOU NEED IT FAST','EN TAMPA BAY')}</span></h1>
++<p>{t('From one stump to a full yard. Count the work and compare your own rates.','Desde un tocón hasta todo el jardín. Suma los trabajos y compara tus propios precios.')}</p>
++<a href="#planner">{t('Plan my tree work','Planificar mi proyecto')} ↓</a>
++<a href={es?'/es/contact/':'/contact/'}>{t('Contact Hawk Guru','Contactar a Hawk Guru')} ↗</a>
++</div></section>
++<section id="planner">
++<div><b>{t('PROJECT CALCULATOR','CALCULADORA DE SERVICIOS')}</b>
++<h3>{t('Request your free estimate','Prepara tu solicitud')}</h3><h3 hidden>Request Sent!</h3>
++<p>{t('Enter units and optional prices in USD. Each row is quantity × price. Add cleanup once. These are your figures, not company rates.','Indica cantidades y precios opcionales en USD. Cada fila multiplica cantidad por precio. La limpieza se suma una vez. Los precios los defines tú.')}</p>
++<form onsubmit="return false" id="counts">
++<div class="row"><strong>{t('Service','Servicio')}</strong><strong>{t('Qty','Cant.')}</strong><strong>{t('USD / unit','USD / unidad')}</strong></div>
++{services.map((s,i)=><div class="row" data-service={s.slug}><label for={'n'+i}>{es?names[i]:s.title}<small>{i===3?t('Stumps','Tocones'):i===5?t('Linear feet','Pies lineales'):t('Trees','Árboles')}</small></label>
++<input id={'n'+i} name={'n'+i} type="number" min="0" max="9999" required value={i===0?1:0}/>
++<input aria-label={(es?names[i]:s.title)+' USD'} name={'u'+i} type="number" min="0" max="100000" step=".01" placeholder="—"/></div>)}
++<div class="row"><label for="cleanup">{t('Debris hauling (USD)','Retiro de residuos (USD)')}</label><input style="grid-column:3" id="cleanup" name="cleanup" type="number" min="0" max="100000" step=".01" value="0"/></div></form>
++</div>
++<aside><b>{t('YOUR PLAN','TU PROYECTO')}</b>
++<p id="items"></p><output aria-live="polite"></output><p id="reason"></p>
++<a id="sendPlan" href={(es?'/es':'')+'/contact/#quote-form'}>{t('Review with Hawk Guru','Consultar con Hawk Guru')} ↗</a>
++<p>{t('Website demo only. No emergency dispatch or bookings.','Solo demostración web. Sin atención de emergencias ni reservas.')}</p>
++<button id="clearPlan">{t('Clear all','Borrar todo')}</button></aside>
++</section>
++<script src="../plan.js"></script>
++<style>
++.canopy{position:relative;isolation:isolate;background:#07382f;color:white}.canopy img,.canopy:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.canopy:after{content:'';background:linear-gradient(90deg,#032e28 1%,#062e28ed 26%,#082c2577 60%,transparent);z-index:-1}
++.field{padding:clamp(70px,8vw,145px) 6vw}b{font:700 13px monospace;letter-spacing:.11em}.field b,span{color:#dcfa73}h1,h3{font:400 clamp(52px,6.5vw,122px)/1.07 Anton,sans-serif;letter-spacing:-.02em;margin:28px 0}h3{font-size:clamp(39px,4vw,70px)}p{max-width:44ch;line-height:1.55;font-size:17px;margin:18px 0}a{display:inline-block;background:#dcfa73;color:#092f28;font-weight:700;padding:17px 21px;margin:10px 12px 0 0;border-radius:6px}a+a{color:white;background:#07382f99;border:1px solid white}a:hover{background:white;color:#07382f}
++#planner{background:#f7f7ed;color:#07382f;display:grid;grid-template-columns:1.4fr 1fr;gap:6vw;padding:6vw;scroll-margin-top:78px}.row{display:grid;grid-template-columns:1fr 20% 27%;gap:10px;align-items:center;border-bottom:1px solid #cad4c8;padding:10px 0}small{display:block}input{min-width:0;width:100%;background:white;border:1px solid #9daea0;border-radius:5px;padding:10px 6px}aside{background:#07382f;color:white;padding:3vw;align-self:start;position:sticky;top:105px;border-radius:14px}output{color:#dcfa73;font:clamp(32px,3.5vw,66px) Anton;overflow-wrap:anywhere}button{text-decoration:underline;cursor:pointer}a:not([href]){display:none}
++@media(max-width:850px){#planner{grid-template-columns:1fr;padding:42px 5vw}.field{padding:220px 5vw 42px}.canopy img{height:330px;object-position:center top}.canopy:after{background:linear-gradient(transparent 65px,#07382f 320px)}h1{font-size:9.65vw;margin:18px 0}aside{padding:25px;position:static}.row{font-size:14px}input{font-size:16px}a{font-size:14px;padding:13px}.field b{background:#07382f;padding:6px}}
++</style>
+diff --git a/src/components/forms/QuoteForm.astro b/src/components/forms/QuoteForm.astro
+index 51b796b..9f482fa 100644
+--- a/src/components/forms/QuoteForm.astro
++++ b/src/components/forms/QuoteForm.astro
+@@ -1,172 +1,29 @@
+ ---
+-import { site, services } from '../../data/site';
+-
+-interface Props {
+-  compact?: boolean;
+-  source?: string;
+-}
+-
+-const { compact = false, source = 'website' } = Astro.props;
+-const formId = `quote-form-${Math.random().toString(36).slice(2, 8)}`;
++interface Props {compact?:boolean;source?:string}
++const es=Astro.url.pathname.startsWith('/es/')
++const url='https://crm.hawkguru.com/f/you-care-we-care-demo-'+(es?'es-hawk-guru-agenc-g9xs8o':'en-hawk-guru-agenc-p1oe9e')
+ ---
+-
+-<div
+-  class:list={[
+-    'bg-card rounded-xl shadow-xl border-t-4 border-primary text-foreground',
+-    compact ? 'p-5' : 'p-6 md:p-8',
+-  ]}
+-  data-quote-form-root
+->
+-  <div class="mb-6" data-form-intro>
+-    <h3 class="text-2xl font-heading mb-2 normal-case tracking-normal">Request your free estimate</h3>
+-    <p class="text-sm text-muted-foreground font-semibold">
+-      We respond fast — 24/7 for emergencies.
+-    </p>
+-  </div>
+-
+-  <div class="hidden text-center" data-form-success role="status" aria-live="polite">
+-    <h3 class="text-2xl font-heading mb-4 normal-case tracking-normal">Request Sent!</h3>
+-    <p class="text-muted-foreground mb-6">
+-      We respond fast. We'll be in touch shortly with your free estimate.
+-    </p>
+-    <button type="button" class="btn btn-md btn-primary" data-form-reset>Send Another Request</button>
+-  </div>
+-
+-  <form id={formId} class="space-y-4" data-quote-form novalidate>
+-    <input type="hidden" name="source" value={source} />
+-    <input type="hidden" name="business" value={site.name} />
+-
+-    <div class="space-y-2">
+-      <label for={`${formId}-name`} class="text-sm font-medium">Name</label>
+-      <input
+-        id={`${formId}-name`}
+-        name="name"
+-        required
+-        placeholder="John Doe"
+-        class="input-field"
+-        autocomplete="name"
+-      />
+-    </div>
+-
+-    <div class="grid grid-cols-2 gap-4">
+-      <div class="space-y-2">
+-        <label for={`${formId}-phone`} class="text-sm font-medium">Phone</label>
+-        <input
+-          id={`${formId}-phone`}
+-          name="phone"
+-          type="tel"
+-          required
+-          placeholder="(813) 555-0123"
+-          class="input-field"
+-          autocomplete="tel"
+-        />
+-      </div>
+-      <div class="space-y-2">
+-        <label for={`${formId}-zip`} class="text-sm font-medium">ZIP Code</label>
+-        <input
+-          id={`${formId}-zip`}
+-          name="zip"
+-          required
+-          placeholder="33565"
+-          class="input-field"
+-          autocomplete="postal-code"
+-        />
+-      </div>
+-    </div>
+-
+-    <div class="space-y-2">
+-      <label for={`${formId}-service`} class="text-sm font-medium">Service Needed</label>
+-      <select id={`${formId}-service`} name="service" required class="input-field">
+-        <option value="" disabled selected>Select a service</option>
+-        {services.map((s) => <option value={s.slug}>{s.title}</option>)}
+-      </select>
+-    </div>
+-
+-    <div class="space-y-2">
+-      <label for={`${formId}-message`} class="text-sm font-medium">Message (Optional)</label>
+-      <textarea
+-        id={`${formId}-message`}
+-        name="message"
+-        placeholder="Tell us about the trees..."
+-        class="textarea-field"
+-        rows="3"></textarea>
+-    </div>
+-
+-    <p class="text-xs text-muted-foreground hidden" data-form-error role="alert"></p>
+-
+-    <button type="submit" class="btn btn-lg btn-primary w-full" data-form-submit>
+-      Get Free Estimate
+-    </button>
+-  </form>
+-</div>
+-
+-<script>
+-  const webhookUrl = import.meta.env.PUBLIC_GHL_WEBHOOK_URL as string | undefined;
+-
+-  document.querySelectorAll<HTMLElement>('[data-quote-form-root]').forEach((root) => {
+-    const form = root.querySelector<HTMLFormElement>('[data-quote-form]');
+-    const intro = root.querySelector('[data-form-intro]');
+-    const success = root.querySelector('[data-form-success]');
+-    const errorEl = root.querySelector<HTMLElement>('[data-form-error]');
+-    const resetBtn = root.querySelector('[data-form-reset]');
+-    const submitBtn = root.querySelector<HTMLButtonElement>('[data-form-submit]');
+-
+-    if (!form) return;
+-
+-    form.addEventListener('submit', async (e) => {
+-      e.preventDefault();
+-      if (errorEl) {
+-        errorEl.classList.add('hidden');
+-        errorEl.textContent = '';
+-      }
+-
+-      const data = Object.fromEntries(new FormData(form).entries());
+-      const payload = {
+-        ...data,
+-        submittedAt: new Date().toISOString(),
+-        pageUrl: window.location.href,
+-      };
+-
+-      if (submitBtn) {
+-        submitBtn.disabled = true;
+-        submitBtn.textContent = 'Sending...';
+-      }
+-
+-      try {
+-        if (webhookUrl) {
+-          const res = await fetch(webhookUrl, {
+-            method: 'POST',
+-            headers: { 'Content-Type': 'application/json' },
+-            body: JSON.stringify(payload),
+-          });
+-          if (!res.ok) throw new Error('Webhook failed');
+-        } else {
+-          // Preview mode: log payload until PUBLIC_GHL_WEBHOOK_URL is set
+-          console.info('[QuoteForm] Preview submit (no webhook configured)', payload);
+-        }
+-
+-        form.classList.add('hidden');
+-        intro?.classList.add('hidden');
+-        success?.classList.remove('hidden');
+-        form.reset();
+-      } catch {
+-        if (errorEl) {
+-          errorEl.textContent =
+-            'Something went wrong. Please call us or try again in a moment.';
+-          errorEl.classList.remove('hidden');
+-        }
+-      } finally {
+-        if (submitBtn) {
+-          submitBtn.disabled = false;
+-          submitBtn.textContent = 'Get Free Estimate';
+-        }
+-      }
+-    });
+-
+-    resetBtn?.addEventListener('click', () => {
+-      success?.classList.add('hidden');
+-      intro?.classList.remove('hidden');
+-      form.classList.remove('hidden');
+-    });
+-  });
++<section id="quote-form">
++<h3>{es?'Prepara tu solicitud':'Request your free estimate'}</h3><h3 hidden>Request Sent!</h3>
++<p>{es?'Este formulario llega a Hawk Guru Agency. No solicita asistencia de emergencia ni reserva trabajos.':'This demo contacts Hawk Guru Agency. It does not dispatch emergency crews or book work.'}</p>
++<strong id="scope"></strong>
++<a id="full" href={url} target="_blank" rel="noopener">{es?'Abrir formulario en otra pestaña':'Open form in a new tab'} ↗</a>
++<iframe title={es?'Formulario de Hawk Guru':'Hawk Guru inquiry'} loading="lazy"></iframe>
++</section>
++<script is:inline>
++(()=>{
++const a=document.querySelector('#full'),url=new URL(a.href),es=document.documentElement.lang.startsWith('es')
++const data=JSON.parse(sessionStorage.treePlan||'{}')
++const service=location.pathname.match(/services\/([^/]+)/)?.[1]
++const plan=service?{service}:data
++for(const k of ['service','quantity','budget','cleanup'])if(plan[k])url.searchParams.set(k,plan[k])
++url.searchParams.set('page',location.pathname)
++const names={'tree-removal':'Tala','tree-trimming':'Poda','emergency-storm-damage':'Tormenta','stump-grinding':'Tocones','dead-wooding':'Ramas secas','hedge-shrub-trimming':'Setos (ft)'}
++document.querySelector('#scope').textContent=(plan.service||'').split(', ').map((s,i)=>(plan.quantity?plan.quantity.split(', ')[i]+' × ':'')+((es&&names[s])||s.replaceAll('-',' '))).join(' · ')+(plan.budget&&plan.budget!=='TBD'?' · USD '+plan.budget:'')
++a.href=url.href
++url.searchParams.set('embed','1')
++url.searchParams.set('header','0')
++document.querySelector('#quote-form iframe').src=url.href
++})()
+ </script>
++<style>#quote-form{background:white;color:#07382f;max-width:730px;padding:20px;margin:auto;scroll-margin-top:95px;border-radius:12px}h3{font:32px Anton}p,a{display:block;margin:15px 0}a{text-decoration:underline}iframe{width:100%;height:940px;border:none}</style>
+diff --git a/src/layouts/BaseLayout.astro b/src/layouts/BaseLayout.astro
+index f6cad77..0a59479 100644
+--- a/src/layouts/BaseLayout.astro
++++ b/src/layouts/BaseLayout.astro
+@@ -31,6 +31,8 @@ const {
+ } = Astro.props;
+ 
+ const path = withTrailingSlash(Astro.url.pathname);
++const es=path.startsWith('/es/')
++const other=es?path.slice(3):'/es'+path
+ const canonicalUrl = canonical
+   ? absoluteUrl(canonical)
+   : absoluteUrl(path);
+@@ -41,7 +43,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+ ---
+ 
+ <!doctype html>
+-<html lang="en-US">
++<html lang={es?'es-US':'en-US'}>
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+@@ -78,7 +80,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+       )
+     }
+ 
+-    <meta property="og:locale" content="en_US" />
++    <meta property="og:locale" content={es?'es_US':'en_US'} />
+     <meta property="og:site_name" content={site.name} />
+     <meta property="og:title" content={title} />
+     <meta property="og:description" content={description} />
+@@ -98,12 +100,18 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+     }
+   </head>
+   <body class="min-h-screen flex flex-col bg-background text-foreground">
+-    <a href="#main-content" class="skip-link">Skip to main content</a>
+-    <Navbar />
++    <a href="#main-content" class="skip-link">{es?'Ir al contenido':'Skip to main content'}</a>
++    <div style="padding:10px;text-align:center;color:white;background:#07382f;font-size:14px">
++<a id="switch" style="color:#dcfa73;text-decoration:underline;font-weight:bold;margin-right:14px" href={other}>{es?'English':'Español'}</a>
++{es?'Demo de Hawk Guru · Llamadas y formularios solo para la agencia. Sin emergencias.':'Hawk Guru demo · Calls and forms go to the agency only. No emergency service.'}
++</div>
++<script is:inline>document.getElementById('switch').onclick=e=>e.currentTarget.hash=location.hash</script>
++{es?<nav><a href="/es/"><img src={site.logo} alt={site.name} width="115"/></a><a href="/es/services/">Servicios</a><a href="/es/areas/">Zonas</a><a href="/es/#planner">Calculadora</a><a href="/es/contact/">Contacto</a><a href="tel:+13055751475">305-575-1475</a></nav>:<Navbar/>}
+     <main id="main-content" class="flex-1 pb-24 lg:pb-0" tabindex="-1">
+       <slot />
+     </main>
+-    <Footer />
+-    <MobileCTABar />
++    {es?<nav><a href="/es/about/">Nosotros</a><a href="/es/resources/">Guías</a><a href="/es/reviews/">Reseñas</a><a href="/es/privacy/">Privacidad</a><a href="/es/terms/">Condiciones</a><a href="/es/accessibility/">Accesibilidad</a></nav>:<Footer/>}
++    {!es&&<MobileCTABar/>}
+   </body>
+ </html>
++<style>nav{display:flex;flex-wrap:wrap;gap:12px 3vw;align-items:center;padding:12px 5vw;font-weight:700;font-size:14px}nav a:first-child{margin-right:auto}</style>
+diff --git a/src/pages/es/[...path].astro b/src/pages/es/[...path].astro
+new file mode 100644
+index 0000000..c907815
+--- /dev/null
++++ b/src/pages/es/[...path].astro
+@@ -0,0 +1,42 @@
++---
++import Base from '../../layouts/BaseLayout.astro'
++import Planner from '../../components/Planner.astro'
++import Quote from '../../components/forms/QuoteForm.astro'
++import {locations,services,site} from '../../data/site'
++export function getStaticPaths(){
++const copy=[
++['Tala de árboles','Anota cuántos árboles quieres retirar y si deseas incluir la trituración de los tocones. Indica si hay espacio para el acceso del equipo.'],
++['Poda de árboles','Distingue entre ramas que interfieren con el paso y una poda de mantenimiento. Cuenta cada árbol una vez por servicio.'],
++['Daños por tormenta','Describe los daños visibles desde un lugar seguro. Esta demostración no atiende emergencias ni envía personal.'],
++['Trituración de tocones','Cuenta los tocones por separado. Indica si deseas conservar las astillas o incluir el retiro de residuos.'],
++['Retiro de ramas secas','Indica cuántos árboles tienen ramas secas visibles y dónde están ubicados en la propiedad.'],
++['Poda de setos y arbustos','Suma los pies lineales de cada tramo de seto. Aclara si necesitas recortar uno o ambos lados.']]
++const pages=[
++['','Servicios de árboles en Plant City','Planifica la poda, tala y limpieza en Tampa Bay.'],
++['services','Servicios para árboles','Elige un servicio para ver cómo organizar tu proyecto.'],
++['areas','Zonas de servicio','Consulta tu localidad en la región de Tampa Bay.'],
++['about','You Care We Care','Empresa de servicios de árboles con sede en Plant City, Florida. La demostración y sus consultas las gestiona Hawk Guru Agency.'],
++['reviews','Reseñas','Las opiniones publicadas en el sitio original se conservan en inglés. Cambia de idioma para leerlas.'],
++['contact','Contacto','Habla con Hawk Guru Agency sobre esta demostración.'],
++['resources','Guías para planificar el trabajo','Compara propuestas y define el alcance antes de solicitar un presupuesto.'],
++['privacy','Privacidad de la demo','La calculadora conserva los valores en esta pestaña. Al abrir el formulario, el resumen se comparte con Zuops. Si envías tus datos de contacto, Hawk Guru Agency recibirá tu consulta.'],
++['terms','Condiciones de uso','El cálculo usa los importes que tú ingresas. No constituye una oferta, reserva ni compromiso de prestación de servicios.'],
++['accessibility','Accesibilidad','Puedes recorrer la calculadora con el teclado. Si necesitas ayuda con esta demo, llama a Hawk Guru al 305-575-1475.'],
++['pricing/tree-removal-cost-plant-city','Costo de la tala en Plant City','El tamaño, el acceso y el retiro de residuos influyen en el presupuesto. Compara el mismo alcance y verifica si la trituración de tocones está incluida.'],
++['compare/local-vs-national-tree-service','Empresa local o nacional','Pregunta quién realizará el trabajo, qué incluye la limpieza y cómo se documentan los cambios. Solicita referencias y comprobantes de seguro.'],
++['problems/leaning-tree-vs-storm-damage','Árbol inclinado o daño por tormenta','Indica si la inclinación es reciente y si cambió tras una tormenta. La calculadora no evalúa riesgos ni sustituye una inspección.'],
++...services.map((s,i)=>['services/'+s.slug,...copy[i],s.image]),
++...locations.map(l=>['areas/'+l.slug,'Servicios de árboles en '+l.city,'Códigos postales de referencia en '+l.city+' · '+l.zipCodes.join(', ')+'. Indica el acceso a la propiedad y los servicios que necesitas.'])]
++return pages.map(([path,title,description,image])=>({params:{path:path||undefined},props:{path,title,description,image,pages}}))
++}
++const {path,title,description,image,pages}=Astro.props
++const guides=pages.slice(10,13)
++---
++<Base title={title+' | You Care We Care'} description={description} preloadImage={!path?site.heroImage:undefined}>
++{!path?<Planner/>:<article><h1>{title}</h1><p>{description}</p>{image&&<img src={image} alt={title}/>}</article>}
++{(!path||path==='services'||path.startsWith('areas/'))&&<article><h2>Servicios en Tampa Bay</h2><div>{pages.filter(([s])=>s.startsWith('services/')).map(([slug,name,,pic])=><a href={'/es/'+slug+'/'}><img loading="lazy" src={pic} alt={name}/>{name} ↗</a>)}</div></article>}
++{(!path||path==='areas')&&<article><h2>Localidades</h2>{locations.map(l=><a href={'/es/areas/'+l.slug+'/'}>{l.city}</a>)}</article>}
++{(!path||path==='resources')&&<article><h2>Antes de contratar</h2>{guides.map(([s,name])=><a href={'/es/'+s+'/'}>{name} ↗</a>)}</article>}
++{(path==='contact'||image||path.startsWith('areas/'))?<Quote/>:<article><a href="/es/#planner">Calcular mi proyecto ↓</a><a href="/es/contact/">Contactar a Hawk Guru ↗</a></article>}
++</Base>
++<style>article{background:#f7f7ed;color:#07382f;padding:4vw 6vw}h1,h2{font:clamp(36px,5vw,75px)/1.15 Anton;margin-bottom:22px}p{font-size:20px;max-width:60ch;margin:24px 0}a{display:inline-block;font-weight:bold;text-decoration:underline;margin:10px 22px 12px 0}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}img{width:100%;max-height:465px;object-fit:cover;margin-bottom:14px;border-radius:12px}div img{aspect-ratio:1.4}</style>
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+index 25cffac..7f3ad0c 100644
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -2,7 +2,7 @@
+ import { Star, CheckCircle2, Phone, ShieldCheck, Clock, MapPin, Trees } from '@lucide/astro';
+ import { site, services, reviews, faqs, locations, recentJobs } from '../data/site';
+ import { localBusinessSchema, websiteSchema } from '../lib/seo';
+-import QuoteForm from '../components/forms/QuoteForm.astro';
++import Planner from '../components/Planner.astro';
+ import BaseLayout from '../layouts/BaseLayout.astro';
+ 
+ const featuredServices = services.filter((s) => s.featured).slice(0, 4);
+@@ -24,91 +24,7 @@ const faqSchema = {
+   schema={[localBusinessSchema(), websiteSchema(), faqSchema]}
+   preloadImage={site.heroImage}
+ >
+-  <!-- Hero -->
+-  <section class="relative bg-[#1C1D17] text-[#EEEDEA] pt-20 pb-32 lg:pt-32 lg:pb-48 overflow-hidden">
+-    <div class="absolute inset-0 opacity-40">
+-      <img
+-        src={site.heroImage}
+-        alt="Tree removal in Florida"
+-        class="w-full h-full object-cover"
+-        width="1600"
+-        height="900"
+-        fetchpriority="high"
+-        decoding="async"
+-      />
+-      <div class="absolute inset-0 bg-gradient-to-r from-[#1C1D17] via-[#1C1D17]/90 to-transparent"
+-      ></div>
+-    </div>
+-
+-    <div class="container-site relative z-10">
+-      <div class="grid lg:grid-cols-2 gap-12 items-center">
+-        <div class="max-w-2xl">
+-          <p class="text-primary font-bold tracking-wider uppercase mb-4 flex items-center gap-2">
+-            <MapPin class="h-5 w-5" /> Top-Rated Tree Removal in Plant City & Tampa Bay
+-          </p>
+-          <h1 class="text-5xl lg:text-7xl font-heading mb-6 leading-[1.1] text-white">
+-            EXPERT TREE SERVICE <br />
+-            <span class="text-accent">WHEN YOU NEED IT FAST</span>
+-          </h1>
+-
+-          <ul class="space-y-3 mb-8 text-lg font-medium">
+-            <li class="flex items-center gap-3">
+-              <div class="flex text-yellow-400">
+-                <Star class="fill-current h-5 w-5" /><Star class="fill-current h-5 w-5" /><Star
+-                  class="fill-current h-5 w-5"></Star><Star class="fill-current h-5 w-5" /><Star
+-                  class="fill-current h-5 w-5"></Star>
+-              </div>
+-              <span>{site.rating.value}★ ({site.rating.count} Reviews)</span>
+-            </li>
+-            <li class="flex items-center gap-3"
+-              ><Clock class="h-5 w-5 text-primary" /> 24/7 Emergency Service</li
+-            >
+-            <li class="flex items-center gap-3"
+-              ><CheckCircle2 class="h-5 w-5 text-primary" /> Free Estimates</li
+-            >
+-            <li class="flex items-center gap-3"
+-              ><ShieldCheck class="h-5 w-5 text-primary" /> {site.credentials.insurance}</li
+-            >
+-          </ul>
+-
+-          <div class="flex flex-col sm:flex-row gap-4">
+-            <a href={`tel:${site.phoneTel}`} class="btn btn-lg btn-primary">
+-              <Phone class="h-5 w-5" /> Call {site.phone}
+-            </a>
+-            <a href="/contact/" class="btn btn-lg btn-secondary">Get a Fast Quote</a>
+-          </div>
+-        </div>
+-
+-        <div class="lg:ml-auto w-full max-w-md">
+-          <QuoteForm source="home-hero" />
+-        </div>
+-      </div>
+-    </div>
+-  </section>
+-
+-  <!-- Trust Bar -->
+-  <div class="bg-primary text-primary-foreground py-6 border-b-4 border-accent">
+-    <div class="container-site">
+-      <div
+-        class="flex flex-wrap justify-center lg:justify-between items-center gap-8 font-bold text-lg"
+-      >
+-        <div class="flex items-center gap-2"
+-          ><Star class="fill-current h-6 w-6" /> {site.rating.value} Rating on Google</div
+-        >
+-        <div class="flex items-center gap-2"
+-          ><Clock class="h-6 w-6" /> 24/7 Emergency Response</div
+-        >
+-        <div class="flex items-center gap-2"
+-          ><ShieldCheck class="h-6 w-6" /> {site.credentials.license}</div
+-        >
+-        <div class="flex items-center gap-2"
+-          ><Trees class="h-6 w-6" /> Residential & Commercial</div
+-        >
+-      </div>
+-    </div>
+-  </div>
+-
+-  <!-- Welcome -->
++  <Planner />
+   <section class="py-20 lg:py-32">
+     <div class="container-site">
+       <div class="grid lg:grid-cols-2 gap-16 items-center">
+diff --git a/src/plan.js b/src/plan.js
+new file mode 100644
+index 0000000..bc2eca7
+--- /dev/null
++++ b/src/plan.js
+@@ -0,0 +1,34 @@
++const $=s=>document.querySelector(s),form=$('#counts'),es=document.documentElement.lang.startsWith('es'),t=(a,b)=>es?b:a
++const link=$('#sendPlan'),href=link.href,rows=[...form.querySelectorAll('[data-service]')]
++const state=JSON.parse(sessionStorage.treeInputs||'{}')
++for(const input of form.elements)if(state[input.name]!=null)input.value=state[input.name]
++function calculate(){
++ const data=Object.fromEntries(new FormData(form))
++ sessionStorage.treeInputs=JSON.stringify(data)
++ let cents=Math.round(100*data.cleanup),missing=false
++ const service=[],quantity=[],items=[]
++ rows.forEach((row,i)=>{
++ const count=+data['n'+i],rate=data['u'+i]
++ if(count>0){
++ service.push(row.dataset.service)
++ quantity.push(count)
++ items.push(count+' × '+row.querySelector('label').firstChild.textContent)
++ if(rate==='')missing=true
++ cents+=count*Math.round(100*rate)
++ }
++ })
++ const valid=form.checkValidity()&&service.length>0
++ $('#items').textContent=items.join(' · ')
++ $('output').textContent=!valid?'—':missing?t('Price pending','Precio pendiente'):new Intl.NumberFormat(es?'es-US':'en-US',{style:'currency',currency:'USD'}).format(cents/100)
++ $('#reason').textContent=!valid?t('Check all fields and select at least one unit.','Revisa las cantidades y selecciona al menos una unidad.'):missing?t('Add a price for each selected service or continue without a total.','Indica el precio de cada servicio elegido o continúa sin total.'):t('Estimated budget including hauling.','Presupuesto estimado con retiro de residuos.')
++ if(valid){
++ link.href=href
++ sessionStorage.treePlan=JSON.stringify({service:service.join(', '),quantity:quantity.join(', '),budget:missing?'TBD':(cents/100).toFixed(2),cleanup:data.cleanup||'0'})
++ }else{
++ link.removeAttribute('href')
++ sessionStorage.removeItem('treePlan')
++ }
++}
++$('#clearPlan').onclick=()=>{for(const el of form.elements)el.value=el.name.startsWith('u')?'':'0';calculate()}
++form.oninput=calculate
++calculate()
